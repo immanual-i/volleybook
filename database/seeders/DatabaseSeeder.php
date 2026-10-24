@@ -14,7 +14,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // The default group will be seeded in Phase 2.
-        // Demo accounts are opt-in through DevelopmentSeeder, never production defaults.
+        $this->call(DefaultGroupSeeder::class);
     }
 }

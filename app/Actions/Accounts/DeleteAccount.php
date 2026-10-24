@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Actions\Accounts;
+
+use App\Enums\GroupRole;
+use App\Livewire\Actions\Logout;
+use App\Models\Group;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class DeleteAccount
+{
+    public function __construct(private Logout $logout) {}
+
+    public function execute(User $user): void
+    {
+        DB::transaction(function () use ($user) {
+            // Match membership mutations' group-first lock order, including across groups.
+            $groups = Group::query()->whereHas('memberships', fn ($query) => $query->where('user_id', $user->id))
+                ->orderBy('id')->lockForUpdate()->get();
+
+            foreach ($groups as $group) {
+                if ($group->roleFor($user) === GroupRole::Admin
+                    && $group->memberships()->where('role', GroupRole::Admin)->count() <= 1) {
+                    throw ValidationException::withMessages(['account' => 'Assign another group admin before deleting your account.']);
+                }
+            }
+
+            ($this->logout)();
+            $user->delete();
+        }, attempts: 3);
+    }
+}

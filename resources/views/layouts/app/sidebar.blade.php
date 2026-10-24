@@ -15,6 +15,7 @@
                     <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
+                    <x-group-navigation :sidebar="true" />
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 

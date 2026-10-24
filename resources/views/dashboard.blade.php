@@ -11,9 +11,22 @@
 
         <div class="rounded-2xl border border-zinc-200 bg-zinc-50 px-6 py-10 sm:px-10 dark:border-zinc-700 dark:bg-zinc-900">
             <div class="mb-6 inline-flex rounded-xl bg-teal-100 p-3 text-teal-800 dark:bg-teal-950 dark:text-teal-200"><x-app-logo-icon class="size-9" /></div>
-            <h2 class="text-2xl font-semibold tracking-tight">{{ __('A place for your next game.') }}</h2>
-            <p class="mt-3 max-w-xl leading-7 text-zinc-600 dark:text-zinc-400">{{ __('Group access and session bookings are being prepared. Once they’re available, you’ll find your upcoming games and booking requests here.') }}</p>
-            <flux:button class="mt-6" variant="primary" :href="route('profile.edit')" wire:navigate icon-trailing="arrow-right">{{ __('Review your profile') }}</flux:button>
+            @if ($group && $membership)
+                <div class="mb-4"><flux:badge color="teal">{{ $membership->role->label() }}</flux:badge></div>
+                <h2 class="text-2xl font-semibold tracking-tight">{{ $group->name }}</h2>
+                <p class="mt-3 max-w-xl leading-7 text-zinc-600 dark:text-zinc-400">{{ __('You’re part of the community. Visit your group to see your membership and get ready for session booking.') }}</p>
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <flux:button variant="primary" :href="route('groups.show', $group)" wire:navigate icon-trailing="arrow-right">{{ __('Your group') }}</flux:button>
+                    @can('manageMembers', $group)
+                        <flux:button :href="route('groups.members', $group)" wire:navigate icon="users">{{ __('Manage members') }}</flux:button>
+                    @endcan
+                </div>
+            @else
+                <h2 class="text-2xl font-semibold tracking-tight">{{ __('Join your volleyball group.') }}</h2>
+                <p class="mt-3 max-w-xl leading-7 text-zinc-600 dark:text-zinc-400">{{ __('Your email is verified. Ask your group admin to add you using the email address below. Group membership is approved by an admin to keep the community private.') }}</p>
+                <p class="mt-4 break-all font-medium text-teal-800 dark:text-teal-300">{{ auth()->user()->email }}</p>
+                <flux:button class="mt-6" :href="route('profile.edit')" wire:navigate icon-trailing="arrow-right">{{ __('Review your profile') }}</flux:button>
+            @endif
         </div>
 
         <section aria-labelledby="account-heading">

@@ -13,6 +13,7 @@
                 <flux:navbar.item icon="layout-grid" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                     {{ __('Dashboard') }}
                 </flux:navbar.item>
+                <x-group-navigation />
             </flux:navbar>
 
             <flux:spacer />
@@ -36,6 +37,7 @@
                     <flux:sidebar.item icon="layout-grid" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard')  }}
                     </flux:sidebar.item>
+                    <x-group-navigation :sidebar="true" />
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 

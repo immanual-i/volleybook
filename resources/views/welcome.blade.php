@@ -70,9 +70,9 @@
 
                 <section id="getting-started" aria-labelledby="getting-started-heading" class="mt-20 border-t border-zinc-200 pt-10 sm:mt-24 dark:border-zinc-800">
                     <h2 id="getting-started-heading" class="text-2xl font-semibold tracking-tight">{{ __('Make yourself at home.') }}</h2>
-                    <p class="mt-2 text-zinc-600 dark:text-zinc-400">{{ __('We’re getting the group ready. Start with your account today.') }}</p>
+                    <p class="mt-2 text-zinc-600 dark:text-zinc-400">{{ __('Create your account, then join your private volleyball community.') }}</p>
                     <ol class="mt-8 grid gap-8 md:grid-cols-3">
-                        @foreach ([['01', __('Create your account'), __('A name, an email, and you’re on your way. Keep your player details in one place.')], ['02', __('Verify your email'), __('Use the link in your verification email to secure your account and open your dashboard.')], ['03', __('Get ready to play'), __('Group access and session bookings are coming next. Your account will be ready when they arrive.')]] as [$number, $heading, $description])
+                        @foreach ([['01', __('Create your account'), __('A name, an email, and you’re on your way. Keep your player details in one place.')], ['02', __('Verify your email'), __('Use the link in your verification email to secure your account and open your dashboard.')], ['03', __('Join your group'), __('Ask your group admin to add your verified email. Session booking is coming next.')]] as [$number, $heading, $description])
                             <li class="flex gap-4">
                                 <span class="pt-1 text-xs font-semibold text-teal-700 dark:text-teal-300">{{ $number }}</span>
                                 <div><h3 class="font-medium">{{ $heading }}</h3><p class="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{{ $description }}</p></div>
