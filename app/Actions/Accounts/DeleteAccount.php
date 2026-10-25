@@ -4,9 +4,13 @@ namespace App\Actions\Accounts;
 
 use App\Enums\GroupRole;
 use App\Livewire\Actions\Logout;
+use App\Models\Attendance;
 use App\Models\Booking;
 use App\Models\BookingActivity;
 use App\Models\Group;
+use App\Models\GuestParticipationActivity;
+use App\Models\GuestPlayer;
+use App\Models\SessionParticipantGuest;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -28,6 +32,11 @@ class DeleteAccount
 
             if ($user->bookings()->exists() || Booking::where('reviewed_by', $user->id)->exists() || BookingActivity::where('actor_id', $user->id)->exists()) {
                 throw ValidationException::withMessages(['account' => 'Your account has booking history and must be retained for the group’s records. Contact your group admin.']);
+            }
+
+            if (GuestPlayer::where('created_by', $user->id)->exists() || SessionParticipantGuest::where('added_by', $user->id)->exists()
+                || GuestParticipationActivity::where('actor_id', $user->id)->exists() || Attendance::where('marked_by', $user->id)->exists()) {
+                throw ValidationException::withMessages(['account' => 'Your account has guest or attendance history and must be retained for the group’s records. Contact your group admin.']);
             }
 
             foreach ($groups as $group) {

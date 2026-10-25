@@ -43,6 +43,18 @@ class VolleyballSessionPolicy
             && $session->ends_at->isFuture();
     }
 
+    public function viewAttendance(User $user, VolleyballSession $session): bool
+    {
+        return $this->groups->manageSessions($user, $session->group);
+    }
+
+    public function recordAttendance(User $user, VolleyballSession $session): bool
+    {
+        return $this->viewAttendance($user, $session) && $session->published_at !== null
+            && in_array($session->status, [SessionStatus::Published, SessionStatus::Completed], true)
+            && $session->starts_at->lessThanOrEqualTo(now());
+    }
+
     public function delete(User $user, VolleyballSession $session): bool
     {
         return false;

@@ -4,10 +4,14 @@ use App\Actions\Bookings\ApproveBooking;
 use App\Actions\Bookings\RequestSessionBooking;
 use App\Enums\BookingStatus;
 use App\Enums\GroupRole;
+use App\Models\Attendance;
 use App\Models\Booking;
 use App\Models\BookingActivity;
 use App\Models\Group;
 use App\Models\GroupUser;
+use App\Models\GuestParticipationActivity;
+use App\Models\GuestPlayer;
+use App\Models\SessionParticipantGuest;
 use App\Models\User;
 use App\Models\VolleyballSession;
 use Illuminate\Support\Facades\DB;
@@ -141,4 +145,67 @@ test('simultaneous requests by the same player create one active row and one tra
     $results = raceBookingOperations([['request', $data], ['request', $data]]);
     expect(array_column($results, 'ok'))->toContain(true, false)
         ->and(Booking::count())->toBe(1)->and(BookingActivity::count())->toBe(1);
+});
+
+test('a guest and a booking approval cannot take the same final place', function () {
+    Booking::factory()->approved()->count(13)->create(['volleyball_session_id' => $this->session->id]);
+    $booking = app(RequestSessionBooking::class)->execute($this->first, $this->session);
+    $guest = GuestPlayer::factory()->create(['group_id' => $this->group->id]);
+    $results = raceBookingOperations([
+        ['approve', ['actor' => $this->organiser->id, 'session' => $this->session->id, 'booking' => $booking->id, 'overflow' => true]],
+        ['guest', ['actor' => $this->organiser->id, 'session' => $this->session->id, 'guest' => $guest->id, 'overflow' => true]],
+    ]);
+    expect(array_column($results, 'ok'))->toContain(true, false)->and($this->session->confirmedCount())->toBe(14);
+});
+
+test('simultaneous guest approvals respect both target and maximum', function (int $count, bool $overflow) {
+    Booking::factory()->approved()->count($count)->create(['volleyball_session_id' => $this->session->id]);
+    $guests = GuestPlayer::factory()->count(2)->create(['group_id' => $this->group->id]);
+    $results = raceBookingOperations([
+        ['guest', ['actor' => $this->organiser->id, 'session' => $this->session->id, 'guest' => $guests[0]->id, 'overflow' => $overflow]],
+        ['guest', ['actor' => $this->organiser->id, 'session' => $this->session->id, 'guest' => $guests[1]->id, 'overflow' => $overflow]],
+    ]);
+    expect(array_column($results, 'ok'))->toContain(true, false)->and($this->session->confirmedCount())->toBe($count + 1)
+        ->and(GuestParticipationActivity::where('to_status', 'approved')->count())->toBe(1);
+})->with([[11, false], [13, true]]);
+
+test('guest approval and a capacity reduction share the same lock', function () {
+    Booking::factory()->approved()->count(13)->create(['volleyball_session_id' => $this->session->id]);
+    $guest = GuestPlayer::factory()->create(['group_id' => $this->group->id]);
+    $results = raceBookingOperations([
+        ['guest', ['actor' => $this->organiser->id, 'session' => $this->session->id, 'guest' => $guest->id, 'overflow' => true]],
+        ['resize', ['actor' => $this->organiser->id, 'session' => $this->session->id, 'maximum' => 13]],
+    ]);
+    expect(array_column($results, 'ok'))->toContain(true, false)
+        ->and($this->session->confirmedCount())->toBeLessThanOrEqual($this->session->fresh()->max_capacity);
+});
+
+test('guest cancellation and booking approval cannot exceed the combined maximum', function () {
+    Booking::factory()->approved()->count(13)->create(['volleyball_session_id' => $this->session->id]);
+    $guest = SessionParticipantGuest::factory()->create(['volleyball_session_id' => $this->session->id]);
+    $booking = app(RequestSessionBooking::class)->execute($this->first, $this->session);
+    $results = raceBookingOperations([
+        ['approve', ['actor' => $this->organiser->id, 'session' => $this->session->id, 'booking' => $booking->id, 'overflow' => true]],
+        ['cancel-guest', ['actor' => $this->organiser->id, 'session' => $this->session->id, 'participation' => $guest->id]],
+    ]);
+    expect($guest->fresh()->status->value)->toBe('cancelled')->and($this->session->confirmedCount())->toBeIn([13, 14])
+        ->and($booking->fresh()->status === BookingStatus::Approved)->toBe($results[0]['ok']);
+});
+
+test('simultaneous additions of the same guest retain one participation and transition', function () {
+    $guest = GuestPlayer::factory()->create(['group_id' => $this->group->id]);
+    $data = ['actor' => $this->organiser->id, 'session' => $this->session->id, 'guest' => $guest->id];
+    $results = raceBookingOperations([['guest', $data], ['guest', $data]]);
+    expect(array_column($results, 'ok'))->toContain(true, false)->and(SessionParticipantGuest::count())->toBe(1)->and(GuestParticipationActivity::count())->toBe(1);
+});
+
+test('attendance recording racing cancellation cannot leave attendance for a cancelled player', function () {
+    $this->session->forceFill(['starts_at' => now()->subMinute(), 'ends_at' => now()->addHour()])->save();
+    $booking = Booking::factory()->approved()->create(['volleyball_session_id' => $this->session->id, 'user_id' => $this->first->id]);
+    $results = raceBookingOperations([
+        ['attendance', ['actor' => $this->organiser->id, 'session' => $this->session->id, 'user' => $this->first->id]],
+        ['cancel', ['actor' => $this->organiser->id, 'session' => $this->session->id, 'booking' => $booking->id, 'reason' => 'Concurrency check cancellation.']],
+    ]);
+    expect(array_column($results, 'ok'))->toContain(true, false)
+        ->and(Attendance::exists())->toBe($booking->fresh()->status === BookingStatus::Approved);
 });

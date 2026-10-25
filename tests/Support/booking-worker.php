@@ -1,8 +1,11 @@
 <?php
 
+use App\Actions\Attendance\RecordAttendance;
 use App\Actions\Bookings\ApproveBooking;
 use App\Actions\Bookings\CancelBooking;
 use App\Actions\Bookings\RequestSessionBooking;
+use App\Actions\Guests\AddGuestToSession;
+use App\Actions\Guests\CancelGuestParticipation;
 use App\Actions\Sessions\UpdateVolleyballSession;
 use App\Models\User;
 use App\Models\VolleyballSession;
@@ -37,7 +40,10 @@ while (! file_exists($barrier.'/go')) {
 try {
     match ($operation) {
         'approve' => app(ApproveBooking::class)->execute($actor, $session, $data['booking'], $data['overflow'] ?? false),
-        'cancel' => app(CancelBooking::class)->execute($actor, $session, $data['booking']),
+        'cancel' => app(CancelBooking::class)->execute($actor, $session, $data['booking'], $data['reason'] ?? null),
+        'guest' => app(AddGuestToSession::class)->execute($actor, $session, $data['guest'], $data['overflow'] ?? false),
+        'cancel-guest' => app(CancelGuestParticipation::class)->execute($actor, $session, $data['participation'], 'Concurrency check cancellation.'),
+        'attendance' => app(RecordAttendance::class)->execute($actor, $session, $data['user'] ?? null, $data['guest'] ?? null, 'present'),
         'request' => app(RequestSessionBooking::class)->execute($actor, $session),
         'resize' => app(UpdateVolleyballSession::class)->execute($actor, $session, [
             'title' => $session->title, 'location_name' => $session->location_name,

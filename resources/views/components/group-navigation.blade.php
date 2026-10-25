@@ -3,6 +3,7 @@
         <flux:sidebar.item icon="ticket" :href="route('bookings.mine')" :current="request()->routeIs('bookings.mine')" wire:navigate>{{ __('My bookings') }}</flux:sidebar.item>
         <flux:sidebar.item icon="calendar-days" :href="route('sessions.index')" :current="request()->routeIs('sessions.*')" wire:navigate>{{ __('Sessions') }}</flux:sidebar.item>
         @can('manageSessions', $group)<flux:sidebar.item icon="clipboard-document-list" :href="route('manage.sessions.index')" :current="request()->routeIs('manage.sessions.*')" wire:navigate>{{ __('Manage sessions') }}</flux:sidebar.item>@endcan
+        @can('manageSessions', $group)<flux:sidebar.item icon="users" :href="route('manage.guests.index')" :current="request()->routeIs('manage.guests.*')" wire:navigate>{{ __('Guest players') }}</flux:sidebar.item>@endcan
         <flux:sidebar.item icon="user-group" :href="route('groups.show', $group)" :current="request()->routeIs('groups.show')" wire:navigate>{{ __('Your group') }}</flux:sidebar.item>
         @can('manageMembers', $group)
             <flux:sidebar.item icon="users" :href="route('groups.members', $group)" :current="request()->routeIs('groups.members')" wire:navigate>{{ __('Group members') }}</flux:sidebar.item>
@@ -11,6 +12,7 @@
         <flux:navbar.item :href="route('bookings.mine')" :current="request()->routeIs('bookings.mine')" wire:navigate>{{ __('My bookings') }}</flux:navbar.item>
         <flux:navbar.item icon="calendar-days" :href="route('sessions.index')" :current="request()->routeIs('sessions.*')" wire:navigate>{{ __('Sessions') }}</flux:navbar.item>
         @can('manageSessions', $group)<flux:navbar.item :href="route('manage.sessions.index')" :current="request()->routeIs('manage.sessions.*')" wire:navigate>{{ __('Manage sessions') }}</flux:navbar.item>@endcan
+        @can('manageSessions', $group)<flux:navbar.item :href="route('manage.guests.index')" :current="request()->routeIs('manage.guests.*')" wire:navigate>{{ __('Guest players') }}</flux:navbar.item>@endcan
         <flux:navbar.item icon="user-group" :href="route('groups.show', $group)" :current="request()->routeIs('groups.show')" wire:navigate>{{ __('Your group') }}</flux:navbar.item>
         @can('manageMembers', $group)
             <flux:navbar.item :href="route('groups.members', $group)" :current="request()->routeIs('groups.members')" wire:navigate>{{ __('Group members') }}</flux:navbar.item>

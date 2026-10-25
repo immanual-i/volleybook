@@ -11,6 +11,7 @@ use App\Models\VolleyballSession;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class CancelBooking
 {
@@ -22,6 +23,9 @@ class CancelBooking
             $session = $this->lock->execute($session);
             $booking = $session->bookings()->lockForUpdate()->findOrFail($bookingId)->setRelation('session', $session);
             Gate::forUser($actor)->authorize('cancel', $booking);
+            if ($session->attendances()->where('user_id', $booking->user_id)->exists()) {
+                throw ValidationException::withMessages(['booking' => 'Attendance has been recorded for this player. Correct attendance instead of cancelling their participation.']);
+            }
             $administrative = ! Gate::forUser($actor)->allows('withdraw', $booking);
             $reason = is_string($reason) && trim($reason) !== '' ? trim($reason) : null;
             Validator::make(['reason' => $reason], ['reason' => [$administrative ? 'required' : 'nullable', 'string', 'max:1000']])->validate();

@@ -32,7 +32,7 @@ new class extends Component {
             <flux:heading size="lg">{{ __('Are you sure you want to delete your account?') }}</flux:heading>
 
             <flux:subheading>
-                {{ __('This permanently removes your account and group memberships. Accounts with session or booking history must be retained for the group’s records. Please enter your password to confirm account deletion.') }}
+                {{ __('This permanently removes your account and group memberships. Accounts with session, booking, guest or attendance history must be retained for the group’s records. Please enter your password to confirm account deletion.') }}
             </flux:subheading>
         </div>
 

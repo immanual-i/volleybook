@@ -3,6 +3,7 @@
 namespace App\Livewire\Sessions;
 
 use App\Enums\BookingStatus;
+use App\Enums\GuestParticipationStatus;
 use App\Enums\SessionStatus;
 use App\Models\Group;
 use Carbon\CarbonImmutable;
@@ -59,7 +60,8 @@ class SessionIndex extends Component
         $sessions = $group->volleyballSessions()->with([
             'group',
             'bookings' => fn ($query) => $query->where('user_id', Auth::id()),
-        ])->withCount(['bookings as confirmed_count' => fn ($query) => $query->where('status', BookingStatus::Approved)]);
+        ])->withCount(['bookings as approved_bookings_count' => fn ($query) => $query->where('status', BookingStatus::Approved),
+            'guestParticipations as approved_guests_count' => fn ($query) => $query->where('status', GuestParticipationStatus::Approved)]);
         if (! $this->management) {
             $sessions->publishedHistory();
         }

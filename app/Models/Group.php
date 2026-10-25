@@ -59,6 +59,12 @@ class Group extends Model
             ->withTimestamps();
     }
 
+    /** @return HasMany<GuestPlayer, $this> */
+    public function guests(): HasMany
+    {
+        return $this->hasMany(GuestPlayer::class);
+    }
+
     public function roleFor(User $user): ?GroupRole
     {
         // Query the current membership, never a previously loaded permission cache.

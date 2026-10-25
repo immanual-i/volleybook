@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BookingStatus;
+use App\Enums\GuestParticipationStatus;
 use App\Enums\SessionStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\VolleyballSessionFactory;
@@ -74,10 +75,22 @@ class VolleyballSession extends Model
         return $this->hasMany(Booking::class);
     }
 
+    /** @return HasMany<SessionParticipantGuest, $this> */
+    public function guestParticipations(): HasMany
+    {
+        return $this->hasMany(SessionParticipantGuest::class);
+    }
+
+    /** @return HasMany<Attendance, $this> */
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
     public function confirmedCount(): int
     {
-        // Guest participation joins this authoritative calculation in Phase 5.
-        return $this->bookings()->where('status', BookingStatus::Approved)->count();
+        return $this->bookings()->where('status', BookingStatus::Approved)->count()
+            + $this->guestParticipations()->where('status', GuestParticipationStatus::Approved)->count();
     }
 
     public function bookingIsOpen(): bool

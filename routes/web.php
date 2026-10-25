@@ -1,10 +1,13 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Livewire\Attendance\SessionAttendance;
 use App\Livewire\Bookings\ManageBookings;
 use App\Livewire\Bookings\MyBookings;
 use App\Livewire\Groups\Members;
 use App\Livewire\Groups\Overview;
+use App\Livewire\Guests\ManageGuests;
+use App\Livewire\Guests\SessionGuests;
 use App\Livewire\Sessions\SessionEditor;
 use App\Livewire\Sessions\SessionIndex;
 use App\Livewire\Sessions\SessionShow;
@@ -14,6 +17,9 @@ Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::livewire('manage/sessions/{session}/attendance', SessionAttendance::class)->name('manage.sessions.attendance');
+    Route::livewire('manage/guests', ManageGuests::class)->name('manage.guests.index');
+    Route::livewire('manage/sessions/{session}/guests', SessionGuests::class)->name('manage.sessions.guests');
     Route::livewire('my-bookings', MyBookings::class)->name('bookings.mine');
     Route::livewire('manage/sessions/{session}/bookings', ManageBookings::class)->name('manage.sessions.bookings');
     Route::livewire('sessions', SessionIndex::class)->name('sessions.index');

@@ -4,7 +4,7 @@
     @if (session('session-message'))<p role="status" class="rounded-xl bg-teal-50 p-4 text-sm text-teal-800 dark:bg-teal-950 dark:text-teal-200">{{ session('session-message') }}</p>@endif
     <header class="space-y-4">
         <flux:badge :color="$session->status->color()">{{ $session->status->label() }}</flux:badge>
-        <h1 class="break-words text-3xl font-semibold tracking-tight sm:text-4xl">{{ $session->title }}</h1>
+        <flux:error name="session" /><h1 class="break-words text-3xl font-semibold tracking-tight sm:text-4xl">{{ $session->title }}</h1>
         <p class="text-zinc-500">{{ $session->group->name }}</p>
     </header>
     @if ($session->status === \App\Enums\SessionStatus::Draft)
@@ -45,7 +45,7 @@
     @endif
 
     <div class="flex flex-wrap gap-3">
-        @can('manageSessions', $session->group)<flux:button :href="route('manage.sessions.bookings', $session)" wire:navigate icon="users">{{ __('Review bookings') }}</flux:button>@endcan
+        @can('manageSessions', $session->group)<flux:button :href="route('manage.sessions.attendance', $session)" wire:navigate icon="clipboard-document-check">{{ __('Attendance') }}</flux:button><flux:button :href="route('manage.sessions.guests', $session)" wire:navigate icon="user-group">{{ __('Session guests') }}</flux:button><flux:button :href="route('manage.sessions.bookings', $session)" wire:navigate icon="users">{{ __('Review bookings') }}</flux:button>@endcan
         @can('update', $session)<flux:button :href="route('manage.sessions.edit', $session)" wire:navigate icon="pencil-square">{{ __('Edit session') }}</flux:button>@endcan
         @can('publish', $session)<flux:modal.trigger name="publish-session"><flux:button variant="primary" icon="check">{{ __('Publish session') }}</flux:button></flux:modal.trigger>@endcan
         @can('cancel', $session)<flux:modal.trigger name="cancel-session"><flux:button variant="ghost" icon="x-mark">{{ __('Cancel session') }}</flux:button></flux:modal.trigger>@endcan
@@ -57,7 +57,7 @@
     @endcan
     @can('cancel', $session)
         <flux:modal name="cancel-session" class="max-w-md">
-            <div class="space-y-5"><flux:heading size="lg">{{ __('Cancel this session?') }}</flux:heading><p class="text-sm leading-6 text-zinc-500">{{ __('This cannot be undone. The session stays in the history as cancelled. A draft that has never been published stays private.') }}</p><div class="flex justify-end gap-3"><flux:modal.close><flux:button>{{ __('Keep session') }}</flux:button></flux:modal.close><flux:button variant="danger" wire:click="cancel" wire:loading.attr="disabled">{{ __('Confirm cancellation') }}</flux:button></div></div>
+            <div class="space-y-5"><flux:heading size="lg">{{ __('Cancel this session?') }}</flux:heading><flux:error name="session" /><p class="text-sm leading-6 text-zinc-500">{{ __('This cannot be undone. The session stays in the history as cancelled. A draft that has never been published stays private.') }}</p><div class="flex justify-end gap-3"><flux:modal.close><flux:button>{{ __('Keep session') }}</flux:button></flux:modal.close><flux:button variant="danger" wire:click="cancel" wire:loading.attr="disabled">{{ __('Confirm cancellation') }}</flux:button></div></div>
         </flux:modal>
     @endcan
 </div>
