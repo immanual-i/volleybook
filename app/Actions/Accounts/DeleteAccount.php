@@ -20,6 +20,10 @@ class DeleteAccount
             $groups = Group::query()->whereHas('memberships', fn ($query) => $query->where('user_id', $user->id))
                 ->orderBy('id')->lockForUpdate()->get();
 
+            if ($user->createdSessions()->exists()) {
+                throw ValidationException::withMessages(['account' => 'Your account has created sessions and must be retained for session history. Contact your group admin.']);
+            }
+
             foreach ($groups as $group) {
                 if ($group->roleFor($user) === GroupRole::Admin
                     && $group->memberships()->where('role', GroupRole::Admin)->count() <= 1) {

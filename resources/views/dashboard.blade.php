@@ -14,8 +14,9 @@
             @if ($group && $membership)
                 <div class="mb-4"><flux:badge color="teal">{{ $membership->role->label() }}</flux:badge></div>
                 <h2 class="text-2xl font-semibold tracking-tight">{{ $group->name }}</h2>
-                <p class="mt-3 max-w-xl leading-7 text-zinc-600 dark:text-zinc-400">{{ __('You’re part of the community. Visit your group to see your membership and get ready for session booking.') }}</p>
+                <p class="mt-3 max-w-xl leading-7 text-zinc-600 dark:text-zinc-400">{{ __('You’re part of the community. See what’s coming up on court or visit your group.') }}</p>
                 <div class="mt-6 flex flex-wrap gap-3">
+                    <flux:button variant="primary" :href="route('sessions.index')" wire:navigate icon="calendar-days">{{ __('Browse sessions') }}</flux:button>
                     <flux:button variant="primary" :href="route('groups.show', $group)" wire:navigate icon-trailing="arrow-right">{{ __('Your group') }}</flux:button>
                     @can('manageMembers', $group)
                         <flux:button :href="route('groups.members', $group)" wire:navigate icon="users">{{ __('Manage members') }}</flux:button>

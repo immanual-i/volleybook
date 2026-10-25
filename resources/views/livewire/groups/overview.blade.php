@@ -29,11 +29,15 @@
             @if ($role === \App\Enums\GroupRole::Admin)
                 {{ __('You help keep the community running. Add verified players, manage membership, and choose who can organise games.') }}
             @elseif ($role === \App\Enums\GroupRole::Organiser)
-                {{ __('You’re part of the organising team. Session creation and player approvals will be available when session booking launches. Membership and roles are managed by group admins.') }}
+                {{ __('You’re part of the organising team. Create sessions and publish them for your group. Membership and roles are managed by group admins.') }}
             @else
-                {{ __('You’re a member of the club. Session listings and booking requests are coming next; your group access is ready.') }}
+                {{ __('You’re a member of the club. Browse published sessions and check the date and venue. Booking requests will be available soon.') }}
             @endif
         </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+            <flux:button :href="route('sessions.index')" wire:navigate>{{ __('Browse sessions') }}</flux:button>
+            @can('manageSessions', $group)<flux:button :href="route('manage.sessions.index')" wire:navigate icon="calendar-days">{{ __('Manage sessions') }}</flux:button>@endcan
+        </div>
         @can('manageMembers', $group)
             <flux:button variant="primary" class="mt-6" :href="route('groups.members', $group)" wire:navigate icon-trailing="arrow-right">{{ __('Manage members') }}</flux:button>
         @endcan

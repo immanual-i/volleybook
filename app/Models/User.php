@@ -63,6 +63,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(GroupUser::class);
     }
 
+    /** @return HasMany<VolleyballSession, $this> */
+    public function createdSessions(): HasMany
+    {
+        return $this->hasMany(VolleyballSession::class, 'created_by');
+    }
+
     /**
      * Get the user's initials
      */

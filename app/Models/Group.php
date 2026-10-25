@@ -64,4 +64,10 @@ class Group extends Model
         // Query the current membership, never a previously loaded permission cache.
         return $this->memberships()->where('user_id', $user->id)->first()?->role;
     }
+
+    /** @return HasMany<VolleyballSession, $this> */
+    public function volleyballSessions(): HasMany
+    {
+        return $this->hasMany(VolleyballSession::class);
+    }
 }

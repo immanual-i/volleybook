@@ -8,6 +8,7 @@ new class extends Component {}; ?>
     <div class="relative mb-5">
         <flux:heading>{{ __('Delete account') }}</flux:heading>
         <flux:subheading>{{ __('Delete your account and all of its resources') }}</flux:subheading>
+        <p class="mt-3 text-sm leading-6 text-zinc-500">{{ __('Accounts that created sessions are kept so your group retains its history. A group must also keep at least one admin.') }}</p>
     </div>
 
     <flux:modal.trigger name="confirm-user-deletion">
