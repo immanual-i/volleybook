@@ -64,6 +64,6 @@
             </table>
         </div>
         {{ $memberships->links() }}
-        <p class="text-xs leading-6 text-zinc-500">{{ __('Admins manage membership. Organisers manage sessions. Players will request bookings. Every group must keep at least one admin.') }}</p>
+        <p class="text-xs leading-6 text-zinc-500">{{ __('Admins manage membership. Organisers manage sessions. Players request bookings for organiser approval. Every group must keep at least one admin.') }}</p>
     </section>
 </div>

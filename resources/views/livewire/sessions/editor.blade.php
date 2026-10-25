@@ -32,7 +32,7 @@
         </section>
 
         <section class="space-y-5 rounded-2xl border border-zinc-200 p-5 sm:p-7 dark:border-zinc-700" aria-labelledby="booking-heading">
-            <div><h2 id="booking-heading" class="text-lg font-semibold">{{ __('Booking settings') }}</h2><p class="mt-2 text-sm leading-6 text-zinc-500">{{ __('Set the timing rules for this session. Booking requests will be available soon.') }}</p></div>
+            <div><h2 id="booking-heading" class="text-lg font-semibold">{{ __('Booking settings') }}</h2><p class="mt-2 text-sm leading-6 text-zinc-500">{{ __('Set when members can request a place and when confirmed players must cancel by.') }}</p></div>
             <div class="grid gap-5 sm:grid-cols-2">
                 <flux:input wire:model="booking_opens_at" type="datetime-local" :label="__('Booking opens (optional)')" />
                 <flux:input wire:model="booking_closes_at" type="datetime-local" :label="__('Booking closes (optional)')" />

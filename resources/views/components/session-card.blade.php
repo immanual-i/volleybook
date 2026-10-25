@@ -14,6 +14,10 @@
         <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ $local->format('H:i T') }} – {{ $session->ends_at->setTimezone($session->group->timezone)->format('H:i T') }}</p>
         <p class="mt-1 break-words text-sm text-zinc-500">{{ $session->location_name }}</p>
         <p class="mt-3 text-xs text-zinc-500">{{ __('Target :target · Maximum :max players', ['target' => $session->target_capacity, 'max' => $session->max_capacity]) }}</p>
+        <div class="mt-3 flex flex-wrap items-center gap-3 text-xs text-zinc-500">
+            <span>{{ __(':count confirmed · :available below target', ['count' => $session->confirmed_count, 'available' => max(0, $session->target_capacity - $session->confirmed_count)]) }}</span>
+            @if ($ownBooking = $session->bookings->first())<flux:badge size="sm" :color="$ownBooking->status->color()">{{ $ownBooking->status === \App\Enums\BookingStatus::Approved ? __('Booking confirmed') : $ownBooking->status->label() }}</flux:badge>@endif
+        </div>
     </div>
     <flux:button variant="ghost" :href="route('sessions.show', $session)" wire:navigate icon-trailing="arrow-right" :aria-label="__('View :title', ['title' => $session->title])">{{ __('View session') }}</flux:button>
 </article>

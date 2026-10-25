@@ -89,5 +89,5 @@ jobs:
           php artisan key:generate
           npm ci
           npm run build
-      - name: Run feature tests on MySQL 8
+      - name: Run feature and concurrency tests on MySQL 8
         run: php vendor/bin/pest

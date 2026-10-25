@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\VolleyballSession;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class UpdateVolleyballSession
 {
@@ -19,7 +20,11 @@ class UpdateVolleyballSession
             $group = Group::query()->lockForUpdate()->findOrFail($session->group_id);
             $session = $group->volleyballSessions()->lockForUpdate()->findOrFail($session->id);
             Gate::forUser($actor)->authorize('update', $session);
-            $session->fill($this->details->execute($group, $input))->save();
+            $details = $this->details->execute($group, $input);
+            if ($details['max_capacity'] < $session->confirmedCount()) {
+                throw ValidationException::withMessages(['max_capacity' => 'The maximum cannot be reduced below the current confirmed participant count.']);
+            }
+            $session->fill($details)->save();
 
             return $session;
         }, attempts: 3);

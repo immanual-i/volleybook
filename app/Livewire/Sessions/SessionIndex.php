@@ -2,10 +2,12 @@
 
 namespace App\Livewire\Sessions;
 
+use App\Enums\BookingStatus;
 use App\Enums\SessionStatus;
 use App\Models\Group;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\Locked;
@@ -54,7 +56,10 @@ class SessionIndex extends Component
     public function render(): View
     {
         $group = $this->authorizeGroup();
-        $sessions = $group->volleyballSessions()->with('group');
+        $sessions = $group->volleyballSessions()->with([
+            'group',
+            'bookings' => fn ($query) => $query->where('user_id', Auth::id()),
+        ])->withCount(['bookings as confirmed_count' => fn ($query) => $query->where('status', BookingStatus::Approved)]);
         if (! $this->management) {
             $sessions->publishedHistory();
         }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BookingStatus;
 use App\Enums\SessionStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\VolleyballSessionFactory;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property int $id
@@ -64,6 +66,25 @@ class VolleyballSession extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** @return HasMany<Booking, $this> */
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
+    }
+
+    public function confirmedCount(): int
+    {
+        // Guest participation joins this authoritative calculation in Phase 5.
+        return $this->bookings()->where('status', BookingStatus::Approved)->count();
+    }
+
+    public function bookingIsOpen(): bool
+    {
+        return $this->status === SessionStatus::Published && $this->published_at !== null && $this->starts_at->isFuture()
+            && ($this->booking_opens_at === null || $this->booking_opens_at->lessThanOrEqualTo(now()))
+            && ($this->booking_closes_at === null || $this->booking_closes_at->greaterThan(now()));
     }
 
     /** @param Builder<VolleyballSession> $query */

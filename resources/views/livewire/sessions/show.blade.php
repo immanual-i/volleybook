@@ -38,10 +38,14 @@
             @if ($session->booking_opens_at)<div><dt class="text-zinc-500">{{ __('Booking opens') }}</dt><dd class="mt-1 font-medium">{{ $session->booking_opens_at->setTimezone($timezone)->format('j M Y, H:i T') }}</dd></div>@endif
             @if ($session->booking_closes_at)<div><dt class="text-zinc-500">{{ __('Booking closes') }}</dt><dd class="mt-1 font-medium">{{ $session->booking_closes_at->setTimezone($timezone)->format('j M Y, H:i T') }}</dd></div>@endif
         </dl>
-        @if ($session->status === \App\Enums\SessionStatus::Published && $session->ends_at->isFuture())<p class="border-t border-zinc-200 pt-4 text-sm text-zinc-500 dark:border-zinc-700">{{ __('Booking requests will be available soon.') }}</p>@endif
     </section>
 
+    @if ($session->published_at)
+        <x-booking-controls :session="$session" :own-booking="$ownBooking" :confirmed="$confirmed" :pending-count="$pendingCount" :waitlist-count="$waitlistCount" />
+    @endif
+
     <div class="flex flex-wrap gap-3">
+        @can('manageSessions', $session->group)<flux:button :href="route('manage.sessions.bookings', $session)" wire:navigate icon="users">{{ __('Review bookings') }}</flux:button>@endcan
         @can('update', $session)<flux:button :href="route('manage.sessions.edit', $session)" wire:navigate icon="pencil-square">{{ __('Edit session') }}</flux:button>@endcan
         @can('publish', $session)<flux:modal.trigger name="publish-session"><flux:button variant="primary" icon="check">{{ __('Publish session') }}</flux:button></flux:modal.trigger>@endcan
         @can('cancel', $session)<flux:modal.trigger name="cancel-session"><flux:button variant="ghost" icon="x-mark">{{ __('Cancel session') }}</flux:button></flux:modal.trigger>@endcan

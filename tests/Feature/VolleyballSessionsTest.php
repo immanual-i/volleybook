@@ -271,7 +271,7 @@ test('session content is escaped and bookings are never shown as confirmed', fun
     $session = VolleyballSession::factory()->published()->create(['group_id' => $this->group->id, 'created_by' => $this->admin->id, 'description' => '<script>alert(1)</script>']);
     $this->actingAs($this->player)->get(route('sessions.show', $session))->assertOk()
         ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', escape: false)->assertDontSee('<script>alert(1)</script>', escape: false)
-        ->assertDontSee('Booking Confirmed')->assertDontSee('Request to Join');
+        ->assertDontSee('Booking Confirmed')->assertSee('Request to Join');
 });
 
 test('creator account deletion is blocked to preserve sessions', function () {

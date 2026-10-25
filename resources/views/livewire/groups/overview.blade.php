@@ -31,7 +31,7 @@
             @elseif ($role === \App\Enums\GroupRole::Organiser)
                 {{ __('You’re part of the organising team. Create sessions and publish them for your group. Membership and roles are managed by group admins.') }}
             @else
-                {{ __('You’re a member of the club. Browse published sessions and check the date and venue. Booking requests will be available soon.') }}
+                {{ __('You’re a member of the club. Browse published sessions, request a place, and track your organiser-approved bookings.') }}
             @endif
         </p>
         <div class="mt-6 flex flex-wrap gap-3">
