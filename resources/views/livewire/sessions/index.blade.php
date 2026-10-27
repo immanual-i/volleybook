@@ -12,11 +12,18 @@
         @endif
     </div>
 
+    <div class="flex flex-wrap gap-2" role="group" aria-label="{{ __('Session view') }}">
+        <flux:button wire:click="changeView('list')" :variant="! $isCalendar ? 'primary' : 'outline'" :aria-pressed="! $isCalendar ? 'true' : 'false'" icon="list-bullet">{{ __('List view') }}</flux:button>
+        <flux:button wire:click="changeView('calendar')" :variant="$isCalendar ? 'primary' : 'outline'" :aria-pressed="$isCalendar ? 'true' : 'false'" icon="calendar-days">{{ __('Calendar view') }}</flux:button>
+    </div>
     <div class="flex flex-wrap items-end gap-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-700 dark:bg-zinc-900">
-        <div class="w-full sm:w-40">
-            <flux:select wire:model.live="period" :label="__('When')"><option value="upcoming">{{ __('Upcoming') }}</option><option value="past">{{ __('Past sessions') }}</option></flux:select>
-        </div>
-        <div class="w-full sm:w-48"><flux:input type="date" wire:model.live="date" :label="__('Filter by date')" /></div>
+        @if ($isCalendar)
+            <div class="w-full sm:w-48"><flux:input type="month" wire:model.live="month" :label="__('Calendar month')" min="1900-01" max="2100-12" /></div>
+            <div class="flex gap-2 pb-0.5"><flux:button wire:click="goToMonth(-1)" icon="chevron-left" :aria-label="__('Previous month')" :disabled="$month === '1900-01'" wire:loading.attr="disabled" /><flux:button wire:click="goToMonth(0)" wire:loading.attr="disabled">{{ __('This month') }}</flux:button><flux:button wire:click="goToMonth(1)" icon="chevron-right" :aria-label="__('Next month')" :disabled="$month === '2100-12'" wire:loading.attr="disabled" /></div>
+        @else
+            <div class="w-full sm:w-40"><flux:select wire:model.live="period" :label="__('When')"><option value="upcoming">{{ __('Upcoming') }}</option><option value="past">{{ __('Past sessions') }}</option></flux:select></div>
+            <div class="w-full sm:w-48"><flux:input type="date" wire:model.live="date" :label="__('Filter by date')" /></div>
+        @endif
         @if ($management)
             <div class="w-full sm:w-40"><flux:select wire:model.live="status" :label="__('Status')"><option value="">{{ __('All statuses') }}</option>@foreach ($statuses as $item)<option value="{{ $item->value }}">{{ $item->label() }}</option>@endforeach</flux:select></div>
         @endif
@@ -24,6 +31,11 @@
     </div>
     @if ($invalidDate)<p role="alert" class="text-sm text-red-600">{{ __('Choose a valid calendar date.') }}</p>@endif
 
+    @if ($invalidMonth)
+        <p role="alert" class="text-sm text-red-600">{{ __('Choose a valid month between January 1900 and December 2100.') }}</p>
+    @elseif ($isCalendar)
+        <div wire:loading.class="opacity-60"><x-session-calendar :sessions="$sessions" :month-start="$calendarMonth" :days="$calendarDays" :group="$group" :today="$today" /></div>
+    @else
     <div class="space-y-4" wire:loading.class="opacity-60" aria-label="{{ __('Volleyball sessions') }}">
         @forelse ($sessions as $session)
             <div wire:key="session-{{ $session->id }}"><x-session-card :session="$session" /></div>
@@ -36,4 +48,5 @@
         @endforelse
     </div>
     {{ $sessions->links() }}
+    @endif
 </div>

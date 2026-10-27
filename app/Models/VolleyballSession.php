@@ -93,6 +93,43 @@ class VolleyballSession extends Model
             + $this->guestParticipations()->where('status', GuestParticipationStatus::Approved)->count();
     }
 
+    /** @param Builder<VolleyballSession> $query */
+    public function scopeWithParticipantCounts(Builder $query): void
+    {
+        $query->withCount([
+            'bookings as approved_bookings_count' => fn ($bookings) => $bookings->where('status', BookingStatus::Approved),
+            'guestParticipations as approved_guests_count' => fn ($guests) => $guests->where('status', GuestParticipationStatus::Approved),
+        ]);
+    }
+
+    /** @param Builder<VolleyballSession> $query */
+    public function scopeWithReviewCounts(Builder $query): void
+    {
+        $query->withParticipantCounts()->withCount([
+            'bookings as pending_count' => fn ($bookings) => $bookings->where('status', BookingStatus::Pending),
+            'bookings as waitlist_count' => fn ($bookings) => $bookings->where('status', BookingStatus::Waitlisted),
+            'attendances',
+        ]);
+    }
+
+    private const CONFIRMED_TOTAL_SQL = "(SELECT COUNT(*) FROM bookings WHERE bookings.volleyball_session_id = volleyball_sessions.id AND bookings.status = 'approved') + (SELECT COUNT(*) FROM session_participant_guests WHERE session_participant_guests.volleyball_session_id = volleyball_sessions.id AND session_participant_guests.status = 'approved')";
+
+    /**
+     * Read-only discovery; mutations still recount under the session lock.
+     *
+     * @param  Builder<VolleyballSession>  $query
+     */
+    public function scopeHasConfirmedVacancy(Builder $query): void
+    {
+        $query->whereRaw('('.self::CONFIRMED_TOTAL_SQL.') < volleyball_sessions.max_capacity');
+    }
+
+    /** @param Builder<VolleyballSession> $query */
+    public function scopeNeedsAttendance(Builder $query): void
+    {
+        $query->whereRaw('('.self::CONFIRMED_TOTAL_SQL.') > (SELECT COUNT(*) FROM attendances WHERE attendances.volleyball_session_id = volleyball_sessions.id)');
+    }
+
     public function bookingIsOpen(): bool
     {
         return $this->status === SessionStatus::Published && $this->published_at !== null && $this->starts_at->isFuture()

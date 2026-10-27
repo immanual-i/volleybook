@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OrganiserOverviewController;
 use App\Livewire\Attendance\SessionAttendance;
 use App\Livewire\Bookings\ManageBookings;
 use App\Livewire\Bookings\MyBookings;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('manage', OrganiserOverviewController::class)->name('manage.overview');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::livewire('manage/sessions/{session}/attendance', SessionAttendance::class)->name('manage.sessions.attendance');
     Route::livewire('manage/guests', ManageGuests::class)->name('manage.guests.index');

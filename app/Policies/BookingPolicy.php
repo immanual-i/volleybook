@@ -38,9 +38,7 @@ class BookingPolicy
     public function withdraw(User $user, Booking $booking): bool
     {
         return $booking->user_id === $user->id && $this->groups->view($user, $booking->session->group)
-            && $booking->session->status === SessionStatus::Published && $booking->session->starts_at->isFuture()
-            && $booking->status->isActive()
-            && ($booking->status !== BookingStatus::Approved || $booking->session->cancellation_deadline_at->isFuture());
+            && $booking->withdrawalIsOpen();
     }
 
     public function cancel(User $user, Booking $booking): bool
