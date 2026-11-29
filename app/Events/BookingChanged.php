@@ -18,5 +18,6 @@ class BookingChanged implements ShouldDispatchAfterCommit
         public readonly int $actorId,
         public readonly ?BookingStatus $previousStatus,
         public readonly BookingStatus $status,
+        public readonly int $activityId,
     ) {}
 }

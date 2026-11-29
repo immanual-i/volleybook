@@ -5,6 +5,7 @@
         <p class="mt-3 text-zinc-600 dark:text-zinc-400">{{ $session ? __('Update the details for your group.') : __('Start with a draft. It stays private to your organising team until you publish it.') }}</p>
     </div>
 
+    @if ($session)<p class="text-sm leading-6 text-zinc-500">{{ __('Unchanged times retain their exact stored instant. New skipped or repeated clock-change times are rejected.') }}</p>@endif
     <form wire:submit="save" class="space-y-7">
         <section class="space-y-5 rounded-2xl border border-zinc-200 p-5 sm:p-7 dark:border-zinc-700" aria-labelledby="details-heading">
             <h2 id="details-heading" class="text-lg font-semibold">{{ __('The game plan') }}</h2>

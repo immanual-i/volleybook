@@ -17,6 +17,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property int $id
  * @property int $group_id
+ * @property int|null $session_series_id
+ * @property CarbonImmutable|null $occurrence_week
+ * @property-read SessionSeries|null $series
  * @property int $created_by
  * @property string $title
  * @property string|null $description
@@ -46,6 +49,7 @@ class VolleyballSession extends Model
     {
         return [
             'status' => SessionStatus::class,
+            'occurrence_week' => 'immutable_date',
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',
             'booking_opens_at' => 'immutable_datetime',
@@ -61,6 +65,12 @@ class VolleyballSession extends Model
     public function group(): BelongsTo
     {
         return $this->belongsTo(Group::class);
+    }
+
+    /** @return BelongsTo<SessionSeries, $this> */
+    public function series(): BelongsTo
+    {
+        return $this->belongsTo(SessionSeries::class, 'session_series_id');
     }
 
     /** @return BelongsTo<User, $this> */

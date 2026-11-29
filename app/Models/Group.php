@@ -65,6 +65,18 @@ class Group extends Model
         return $this->hasMany(GuestPlayer::class);
     }
 
+    /** @return HasMany<SessionSeries, $this> */
+    public function sessionSeries(): HasMany
+    {
+        return $this->hasMany(SessionSeries::class);
+    }
+
+    /** @return BelongsToMany<User, $this, GroupUser> */
+    public function organisers(): BelongsToMany
+    {
+        return $this->users()->wherePivotIn('role', [GroupRole::Admin->value, GroupRole::Organiser->value])->whereNotNull('email_verified_at');
+    }
+
     public function roleFor(User $user): ?GroupRole
     {
         // Query the current membership, never a previously loaded permission cache.

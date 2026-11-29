@@ -6,7 +6,10 @@ use App\Actions\Bookings\CancelBooking;
 use App\Actions\Bookings\RequestSessionBooking;
 use App\Actions\Guests\AddGuestToSession;
 use App\Actions\Guests\CancelGuestParticipation;
+use App\Actions\Series\GenerateRecurringSessions;
+use App\Actions\Series\SaveSessionSeries;
 use App\Actions\Sessions\UpdateVolleyballSession;
+use App\Models\SessionSeries;
 use App\Models\User;
 use App\Models\VolleyballSession;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -44,6 +47,8 @@ try {
         'guest' => app(AddGuestToSession::class)->execute($actor, $session, $data['guest'], $data['overflow'] ?? false),
         'cancel-guest' => app(CancelGuestParticipation::class)->execute($actor, $session, $data['participation'], 'Concurrency check cancellation.'),
         'attendance' => app(RecordAttendance::class)->execute($actor, $session, $data['user'] ?? null, $data['guest'] ?? null, 'present'),
+        'generate-series' => app(GenerateRecurringSessions::class)->execute($actor, SessionSeries::findOrFail($data['series'])),
+        'pause-series' => app(SaveSessionSeries::class)->execute($actor, $session->group, ['title' => 'Paused race series', 'location_name' => 'Hall', 'weekday' => 6, 'local_start_time' => '18:00', 'starts_on' => now()->toDateString(), 'is_active' => false], $data['series']),
         'request' => app(RequestSessionBooking::class)->execute($actor, $session),
         'resize' => app(UpdateVolleyballSession::class)->execute($actor, $session, [
             'title' => $session->title, 'location_name' => $session->location_name,

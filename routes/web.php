@@ -9,6 +9,9 @@ use App\Livewire\Groups\Members;
 use App\Livewire\Groups\Overview;
 use App\Livewire\Guests\ManageGuests;
 use App\Livewire\Guests\SessionGuests;
+use App\Livewire\Notifications\NotificationInbox;
+use App\Livewire\Series\SeriesEditor;
+use App\Livewire\Series\SeriesIndex;
 use App\Livewire\Sessions\SessionEditor;
 use App\Livewire\Sessions\SessionIndex;
 use App\Livewire\Sessions\SessionShow;
@@ -18,6 +21,10 @@ Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('manage', OrganiserOverviewController::class)->name('manage.overview');
+    Route::livewire('manage/series', SeriesIndex::class)->name('manage.series.index');
+    Route::livewire('manage/series/create', SeriesEditor::class)->name('manage.series.create');
+    Route::livewire('manage/series/{series}/edit', SeriesEditor::class)->name('manage.series.edit');
+    Route::livewire('notifications', NotificationInbox::class)->name('notifications.index');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::livewire('manage/sessions/{session}/attendance', SessionAttendance::class)->name('manage.sessions.attendance');
     Route::livewire('manage/guests', ManageGuests::class)->name('manage.guests.index');

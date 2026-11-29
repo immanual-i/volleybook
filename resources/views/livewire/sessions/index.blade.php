@@ -25,6 +25,7 @@
             <div class="w-full sm:w-48"><flux:input type="date" wire:model.live="date" :label="__('Filter by date')" /></div>
         @endif
         @if ($management)
+            <div class="w-full sm:w-48"><flux:select wire:model.live="series" :label="__('Weekly series')"><option value="">{{ __('All series and sessions') }}</option>@foreach ($seriesOptions as $option)<option value="{{ $option->id }}">{{ $option->title }}</option>@endforeach</flux:select></div>
             <div class="w-full sm:w-40"><flux:select wire:model.live="status" :label="__('Status')"><option value="">{{ __('All statuses') }}</option>@foreach ($statuses as $item)<option value="{{ $item->value }}">{{ $item->label() }}</option>@endforeach</flux:select></div>
         @endif
         <p class="pb-2 text-xs text-zinc-500">{{ __('Times in :timezone', ['timezone' => $group->timezone]) }}</p>

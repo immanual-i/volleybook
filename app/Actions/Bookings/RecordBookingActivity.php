@@ -18,6 +18,6 @@ class RecordBookingActivity
             'reason' => $reason, 'overflow_authorized' => $overflow, 'waitlist_override' => $waitlistOverride,
         ])->save();
 
-        BookingChanged::dispatch($booking->id, $booking->volleyball_session_id, $booking->session->group_id, $booking->user_id, $actor->id, $previous, $booking->status);
+        BookingChanged::dispatch($booking->id, $booking->volleyball_session_id, $booking->session->group_id, $booking->user_id, $actor->id, $previous, $booking->status, $activity->id);
     }
 }

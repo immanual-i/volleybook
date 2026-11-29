@@ -31,6 +31,9 @@ class SessionIndex extends Component
     #[Url]
     public string $status = '';
 
+    #[Url]
+    public string $series = '';
+
     #[Url(as: 'view')]
     public string $viewMode = 'list';
 
@@ -48,7 +51,7 @@ class SessionIndex extends Component
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['period', 'date', 'status', 'viewMode', 'month'], true)) {
+        if (in_array($property, ['period', 'date', 'status', 'viewMode', 'month', 'series'], true)) {
             $this->resetPage();
         }
     }
@@ -103,6 +106,13 @@ class SessionIndex extends Component
         if ($this->management && SessionStatus::tryFrom($this->status)) {
             $sessions->where('status', $this->status);
         }
+        if ($this->management && $this->series !== '') {
+            if (ctype_digit($this->series)) {
+                $sessions->where('session_series_id', (int) $this->series);
+            } else {
+                $sessions->whereRaw('1 = 0');
+            }
+        }
         $isCalendar = $this->viewMode === 'calendar';
         $month = $this->calendarMonth($group);
         $invalidDate = false;
@@ -135,6 +145,7 @@ class SessionIndex extends Component
             'isCalendar' => $isCalendar, 'calendarMonth' => $month, 'calendarDays' => $days,
             'invalidMonth' => $isCalendar && $month === null, 'today' => now()->setTimezone($group->timezone)->toDateString(),
             'statuses' => SessionStatus::cases(),
+            'seriesOptions' => $this->management ? $group->sessionSeries()->orderBy('title')->orderBy('id')->limit(100)->get() : collect(),
             'invalidDate' => $invalidDate,
         ])->title($this->management ? 'Manage sessions' : 'Volleyball sessions');
     }

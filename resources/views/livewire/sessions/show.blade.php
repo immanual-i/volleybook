@@ -13,6 +13,7 @@
         <p role="status" class="rounded-xl bg-red-50 p-4 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">{{ __('This session has been cancelled. Please do not travel to the venue for this session.') }}</p>
     @endif
 
+    @if ($session->series)@can('manageSessions', $session->group)<p class="rounded-xl bg-zinc-50 p-4 text-sm leading-6 dark:bg-zinc-900">{{ __('From weekly series: :title. Editing this session changes only this occurrence.', ['title' => $session->series->title]) }} <a href="{{ route('manage.series.edit', $session->series) }}" wire:navigate class="text-teal-700 underline dark:text-teal-300">{{ __('Edit series rules') }}</a></p>@endcan @endif
     <div class="grid gap-5 sm:grid-cols-2">
         <section class="rounded-2xl border border-zinc-200 p-6 dark:border-zinc-700" aria-labelledby="session-time-heading">
             <flux:icon.calendar-days class="mb-4 size-6 text-teal-700 dark:text-teal-300" />

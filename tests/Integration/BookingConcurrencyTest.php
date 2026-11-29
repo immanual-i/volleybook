@@ -12,6 +12,7 @@ use App\Models\GroupUser;
 use App\Models\GuestParticipationActivity;
 use App\Models\GuestPlayer;
 use App\Models\SessionParticipantGuest;
+use App\Models\SessionSeries;
 use App\Models\User;
 use App\Models\VolleyballSession;
 use Illuminate\Support\Facades\DB;
@@ -208,4 +209,21 @@ test('attendance recording racing cancellation cannot leave attendance for a can
     ]);
     expect(array_column($results, 'ok'))->toContain(true, false)
         ->and(Attendance::exists())->toBe($booking->fresh()->status === BookingStatus::Approved);
+});
+
+test('independent recurring generators create one immutable slot per local week', function () {
+    $series = SessionSeries::factory()->create(['group_id' => $this->group->id, 'created_by' => $this->organiser->id, 'generation_owner_id' => $this->organiser->id]);
+    $data = ['actor' => $this->organiser->id, 'session' => $this->session->id, 'series' => $series->id];
+    $results = raceBookingOperations([['generate-series', $data], ['generate-series', $data]]);
+    expect(array_column($results, 'ok'))->toBe([true, true])->and($series->sessions()->count())->toBe(8)
+        ->and($series->sessions()->distinct()->count('occurrence_week'))->toBe(8)
+        ->and($series->sessions()->whereNotNull('published_at')->exists())->toBeFalse();
+});
+
+test('pausing and generating a weekly series serialize without publishing or erasing occurrences', function () {
+    $series = SessionSeries::factory()->create(['group_id' => $this->group->id, 'created_by' => $this->organiser->id, 'generation_owner_id' => $this->organiser->id]);
+    $data = ['actor' => $this->organiser->id, 'session' => $this->session->id, 'series' => $series->id];
+    $results = raceBookingOperations([['generate-series', $data], ['pause-series', $data]]);
+    expect($results[1]['ok'])->toBeTrue()->and($series->fresh()->is_active)->toBeFalse()
+        ->and($series->sessions()->count())->toBeIn([0, 8])->and($series->sessions()->where('status', '!=', 'draft')->exists())->toBeFalse();
 });

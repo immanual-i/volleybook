@@ -11,6 +11,7 @@ use App\Models\Group;
 use App\Models\GuestParticipationActivity;
 use App\Models\GuestPlayer;
 use App\Models\SessionParticipantGuest;
+use App\Models\SessionSeries;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -25,6 +26,10 @@ class DeleteAccount
             // Match membership mutations' group-first lock order, including across groups.
             $groups = Group::query()->whereHas('memberships', fn ($query) => $query->where('user_id', $user->id))
                 ->orderBy('id')->lockForUpdate()->get();
+
+            if (SessionSeries::where('created_by', $user->id)->orWhere('generation_owner_id', $user->id)->exists()) {
+                throw ValidationException::withMessages(['account' => 'Your account has weekly series history and must be retained. Contact your group admin.']);
+            }
 
             if ($user->createdSessions()->exists()) {
                 throw ValidationException::withMessages(['account' => 'Your account has created sessions and must be retained for session history. Contact your group admin.']);
@@ -47,6 +52,7 @@ class DeleteAccount
             }
 
             ($this->logout)();
+            $user->notifications()->delete();
             $user->delete();
         }, attempts: 3);
     }

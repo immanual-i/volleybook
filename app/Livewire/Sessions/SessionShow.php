@@ -59,7 +59,7 @@ class SessionShow extends Component
 
     public function render(): View
     {
-        $this->session->refresh()->load(['group', 'creator']);
+        $this->session->refresh()->load(['group', 'creator', 'series']);
         Gate::authorize('view', $this->session);
 
         return view('livewire.sessions.show', [

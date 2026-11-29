@@ -7,6 +7,7 @@ use App\Actions\Guests\RecordGuestParticipationActivity;
 use App\Enums\BookingStatus;
 use App\Enums\GuestParticipationStatus;
 use App\Enums\SessionStatus;
+use App\Events\SessionCancelled;
 use App\Models\Group;
 use App\Models\User;
 use App\Models\VolleyballSession;
@@ -29,7 +30,9 @@ class CancelVolleyballSession
             }
             $session->forceFill(['status' => SessionStatus::Cancelled])->save();
             $bookings = $session->bookings()->whereIn('status', [BookingStatus::Pending, BookingStatus::Approved, BookingStatus::Waitlisted])->lockForUpdate()->get();
+            $playerIds = [];
             foreach ($bookings as $booking) {
+                $playerIds[] = $booking->user_id;
                 $previous = $booking->status;
                 $booking->forceFill(['status' => BookingStatus::Cancelled, 'cancelled_at' => now()])->save();
                 $booking->setRelation('session', $session);
@@ -41,6 +44,8 @@ class CancelVolleyballSession
                 $participation->setRelation('session', $session);
                 $this->guestRecord->execute($participation, $actor, GuestParticipationStatus::Approved, 'Session cancelled.');
             }
+
+            SessionCancelled::dispatch($session->id, $session->group_id, $playerIds);
 
             return $session;
         }, attempts: 3);

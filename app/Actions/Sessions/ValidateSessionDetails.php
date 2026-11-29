@@ -3,6 +3,7 @@
 namespace App\Actions\Sessions;
 
 use App\Models\Group;
+use App\Models\VolleyballSession;
 use App\Support\LocalDateTime;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Arr;
@@ -17,7 +18,7 @@ class ValidateSessionDetails
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
-    public function execute(Group $group, array $input): array
+    public function execute(Group $group, array $input, ?VolleyballSession $existing = null): array
     {
         $input = Arr::only($input, ['title', 'description', 'location_name', 'location_address', 'starts_at', 'ends_at', 'target_capacity', 'max_capacity', 'booking_opens_at', 'booking_closes_at', 'cancellation_deadline_at']);
 
@@ -43,7 +44,11 @@ class ValidateSessionDetails
         ])->validate();
 
         foreach (['starts_at', 'ends_at', 'booking_opens_at', 'booking_closes_at', 'cancellation_deadline_at'] as $field) {
-            $data[$field] = $data[$field] === null ? null : LocalDateTime::parse($data[$field], $group->timezone, $field);
+            // An unchanged wall time has a known instant, including a generated end in a repeated hour.
+            $known = $existing?->{$field};
+            $data[$field] = $data[$field] === null ? null
+                : ($known && $known->setTimezone($group->timezone)->format('Y-m-d\TH:i') === $data[$field]
+                    ? $known : LocalDateTime::parse($data[$field], $group->timezone, $field));
         }
 
         /** @var CarbonImmutable $start */
